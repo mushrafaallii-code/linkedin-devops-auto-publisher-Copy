@@ -5,7 +5,7 @@ pipeline {
     environment {
         LINKEDIN_MEMBER_ID = 'NLfzk8rUlu'
         LINKEDIN_POST_TEXT = 'Day 1: Infrastructure problems are not always application problems. Sometimes the real challenge starts with manually managing infrastructure. Terraform helps bring consistency through Infrastructure as Code.'
-        DRY_RUN = 'true'
+        DRY_RUN = 'false'
     }
 
     stages {
