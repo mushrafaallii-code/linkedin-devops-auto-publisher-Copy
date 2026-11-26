@@ -6,14 +6,16 @@ import os
 
 REGION = "ap-south-1"
 SECRET_NAME = "linkedin/auto-publisher"
+LINKEDIN_VERSION = "202609"
+
 
 def get_linkedin_token():
-    aws = boto3.client(
+    client = boto3.client(
         "secretsmanager",
         region_name=REGION
     )
 
-    response = aws.get_secret_value(
+    response = client.get_secret_value(
         SecretId=SECRET_NAME
     )
 
@@ -21,27 +23,13 @@ def get_linkedin_token():
     return secret["access_token"]
 
 
-def get_member_id(token):
-    headers = {
-        "Authorization": f"Bearer {token}"
-    }
-
-    response = requests.get(
-        "https://api.linkedin.com/v2/userinfo",
-        headers=headers,
-        timeout=30
-    )
-
-    response.raise_for_status()
-    return response.json()["sub"]
-
-
 def publish_post(token, member_id, content):
+
     url = "https://api.linkedin.com/rest/posts"
 
     headers = {
         "Authorization": f"Bearer {token}",
-        "LinkedIn-Version": "202609",
+        "LinkedIn-Version": LINKEDIN_VERSION,
         "X-Restli-Protocol-Version": "2.0.0",
         "Content-Type": "application/json"
     }
@@ -77,14 +65,23 @@ def publish_post(token, member_id, content):
 
 
 if __name__ == "__main__":
-    print("Starting Jenkins LinkedIn publisher...")
+
+    print("Starting LinkedIn publisher...")
 
     token = get_linkedin_token()
-    member_id = get_member_id(token)
 
-    content = os.environ.get("LINKEDIN_POST_TEXT")
+    member_id = os.environ["LINKEDIN_MEMBER_ID"]
+    content = os.environ["LINKEDIN_POST_TEXT"]
 
-    if not content:
-        raise ValueError("LINKEDIN_POST_TEXT is not configured")
+    dry_run = os.getenv("DRY_RUN", "true").lower() == "true"
 
-    publish_post(token, member_id, content)
+    if not content.strip():
+        raise ValueError("Post content cannot be empty")
+
+    if dry_run:
+        print("DRY RUN: No LinkedIn post published.")
+        print("Member ID configured:", member_id)
+        print("Post content validated:", len(content), "characters")
+    else:
+        publish_post(token, member_id, content)
+
