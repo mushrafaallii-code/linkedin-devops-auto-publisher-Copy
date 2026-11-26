@@ -9,7 +9,6 @@ pipeline {
     }
 
     stages {
-
         stage('Checkout') {
             steps {
                 checkout scm
@@ -20,7 +19,9 @@ pipeline {
             steps {
                 sh '''
                     /var/lib/jenkins/linkedin-venv/bin/python --version
-                    /var/lib/jenkins/linkedin-venv/bin/python -m py_compile jenkins_publish.py
+
+                    /var/lib/jenkins/linkedin-venv/bin/python -m py_compile \
+                    jenkins_publish.py duplicate_check.py
                 '''
             }
         }
@@ -38,6 +39,7 @@ pipeline {
         success {
             echo 'LinkedIn dry run completed successfully!'
         }
+
         failure {
             echo 'Pipeline failed. Check Console Output.'
         }
