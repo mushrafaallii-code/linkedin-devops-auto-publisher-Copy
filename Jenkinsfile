@@ -2,10 +2,16 @@
 pipeline {
     agent any
 
+    environment {
+        LINKEDIN_MEMBER_ID = 'NLfzk8rUlu'
+        LINKEDIN_POST_TEXT = 'Day 1: Infrastructure problems are not always application problems. Sometimes the real challenge starts with manually managing infrastructure. Terraform helps bring consistency through Infrastructure as Code.'
+        DRY_RUN = 'true'
+    }
+
     stages {
+
         stage('Checkout') {
             steps {
-                echo 'Starting LinkedIn automation project'
                 checkout scm
             }
         }
@@ -13,30 +19,28 @@ pipeline {
         stage('Python Environment') {
             steps {
                 sh '''
-                    python3 --version
-                    python3 -m py_compile \
-                        check_token.py \
-                        get_secret.py \
-                        linkedin_test.py \
-                        publish_test.py
+                    /var/lib/jenkins/linkedin-venv/bin/python --version
+                    /var/lib/jenkins/linkedin-venv/bin/python -m py_compile jenkins_publish.py
                 '''
             }
         }
 
-        stage('Build Success') {
+        stage('LinkedIn Dry Run') {
             steps {
-                echo 'Python files compiled successfully!'
-                echo 'No LinkedIn post published in this test.'
+                sh '''
+                    /var/lib/jenkins/linkedin-venv/bin/python jenkins_publish.py
+                '''
             }
         }
     }
 
     post {
         success {
-            echo 'Jenkins pipeline completed successfully!'
+            echo 'LinkedIn dry run completed successfully!'
         }
         failure {
-            echo 'Jenkins pipeline failed. Check console output.'
+            echo 'Pipeline failed. Check Console Output.'
         }
     }
 }
+
